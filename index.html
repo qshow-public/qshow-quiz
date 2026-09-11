@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Q'SHOW — Quizzes Musicais</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1A6BFF;--blue2:#0052FF;--blue-glow:#5599FF;
+  --lime:#C6FF00;--lime2:#AAEE00;
+  --purple:#8B2FFF;--purple2:#6B10EE;--purple-glow:#BB77FF;
+  --bg:#04060E;--surface:#0D1020;--surface2:#161B30;
+  --border:rgba(138,160,255,0.12);
+  --text:#F2F6FF;--muted:#6A7BA8;
+  --fd:'Bebas Neue',sans-serif;--fb:'Outfit',sans-serif;--fs:'Playfair Display',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);overflow-x:hidden;}
+
+/* ── BG ── */
+.scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:0.4;animation:orb-drift 20s ease-in-out infinite;}
+.orb1{width:700px;height:700px;background:var(--blue2);top:-200px;left:-200px;}
+.orb2{width:600px;height:600px;background:var(--purple2);bottom:-180px;right:-180px;animation-delay:-7s;}
+.orb3{width:450px;height:450px;background:var(--lime2);top:45%;left:42%;opacity:0.18;animation-delay:-14s;}
+@keyframes orb-drift{0%,100%{transform:translate(0,0)scale(1);}33%{transform:translate(70px,-50px)scale(1.1);}66%{transform:translate(-50px,70px)scale(0.92);}}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(138,160,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(138,160,255,0.035) 1px,transparent 1px);
+  background-size:80px 80px;}
+
+/* ── HERO — compacto, só logo + tagline ── */
+#hero{position:relative;z-index:1;text-align:center;padding:60px 20px 20px;overflow:hidden;}
+.neon-top{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--blue),var(--purple),var(--lime),transparent);animation:neon-pulse 3s ease-in-out infinite;}
+@keyframes neon-pulse{0%,100%{opacity:0.6}50%{opacity:1}}
+
+.live-pill{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(198,255,0,.35);background:rgba(198,255,0,.08);border-radius:50px;padding:7px 18px;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--lime);margin-bottom:22px;animation:fade-rise .7s ease both;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime),0 0 20px var(--lime);animation:blink-dot 1.2s ease-in-out infinite;}
+@keyframes blink-dot{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.6);opacity:.4;}}
+
+.big-logo{font-family:var(--fd);font-size:clamp(70px,13vw,150px);line-height:.88;letter-spacing:5px;animation:fade-rise .7s .1s ease both;margin-bottom:6px;}
+.big-logo .q{color:var(--blue);text-shadow:0 0 50px rgba(26,107,255,.7),0 0 100px rgba(26,107,255,.3);}
+.big-logo .apo{color:rgba(255,255,255,.18);}
+.big-logo .sh{background:linear-gradient(135deg,var(--lime),var(--blue-glow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 28px rgba(198,255,0,.5));}
+.tagline{font-family:var(--fs);font-style:italic;font-size:clamp(13px,1.8vw,18px);color:var(--muted);margin:10px 0 0;animation:fade-rise .7s .2s ease both;}
+
+/* ── SECTION HEAD ── */
+.sec-head{position:relative;z-index:1;text-align:center;padding:10px 20px 36px;}
+.sec-head h2{font-family:var(--fd);font-size:clamp(36px,6vw,62px);letter-spacing:2px;background:linear-gradient(135deg,#fff,var(--blue-glow),var(--purple-glow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px;}
+.sec-head p{color:var(--muted);font-size:15px;max-width:500px;margin:0 auto;line-height:1.65;}
+
+/* ── QUIZ GRID ── */
+.quiz-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;max-width:1060px;margin:0 auto;padding:0 22px 80px;}
+.qcard{border-radius:22px;padding:30px;cursor:pointer;position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;border:1px solid var(--border);background:var(--surface);animation:fade-rise .5s ease both;}
+.qcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.04),transparent 60%);pointer-events:none;}
+.qcard::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.qcard.cb::after{background:linear-gradient(90deg,var(--blue),var(--blue-glow));}
+.qcard.cl::after{background:linear-gradient(90deg,var(--lime2),var(--lime));}
+.qcard.cp::after{background:linear-gradient(90deg,var(--purple2),var(--purple-glow));}
+.qcard:hover{transform:translateY(-9px);}
+.qcard.cb:hover{box-shadow:0 28px 70px rgba(26,107,255,.28);border-color:rgba(26,107,255,.38);}
+.qcard.cl:hover{box-shadow:0 28px 70px rgba(198,255,0,.13);border-color:rgba(198,255,0,.32);}
+.qcard.cp:hover{box-shadow:0 28px 70px rgba(139,47,255,.28);border-color:rgba(139,47,255,.38);}
+.qnum{font-family:var(--fd);font-size:68px;line-height:1;opacity:.055;position:absolute;top:14px;right:18px;pointer-events:none;}
+.qico{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:18px;}
+.qico.cb{background:rgba(26,107,255,.15);}.qico.cl{background:rgba(198,255,0,.1);}.qico.cp{background:rgba(139,47,255,.15);}
+.qtag{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:8px;}
+.cb .qtag{color:var(--blue-glow);}.cl .qtag{color:var(--lime);}.cp .qtag{color:var(--purple-glow);}
+.qtitle{font-family:var(--fs);font-size:20px;font-weight:700;line-height:1.3;margin-bottom:10px;}
+.qdesc{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:22px;}
+.qfoot{display:flex;align-items:center;justify-content:space-between;}
+.qqs{font-size:12px;color:var(--muted);}
+.qbtn{font-size:12px;font-weight:700;padding:9px 20px;border-radius:50px;border:none;cursor:pointer;transition:transform .2s;font-family:var(--fb);}
+.qbtn.cb{background:var(--blue);color:#fff;}.qbtn.cl{background:var(--lime);color:#000;}.qbtn.cp{background:var(--purple);color:#fff;}
+.qbtn:hover{transform:scale(1.07);}
+
+/* ── FOOTER ── */
+footer{position:relative;z-index:1;text-align:center;padding:40px 20px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;}
+.foot-logo{font-family:var(--fd);font-size:42px;letter-spacing:3px;background:linear-gradient(90deg,var(--blue-glow),var(--purple-glow),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;}
+
+/* ── OVERLAY ── */
+#overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(4,6,14,.93);backdrop-filter:blur(26px);align-items:center;justify-content:center;padding:16px;}
+#overlay.on{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:28px;width:100%;max-width:650px;max-height:88vh;overflow-y:auto;padding:40px 36px;position:relative;animation:pop-in .4s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes pop-in{from{opacity:0;transform:scale(.85) translateY(30px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal::-webkit-scrollbar{width:5px;}
+.modal::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px;}
+.modal-x{position:absolute;top:18px;right:18px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.06);border:none;color:var(--muted);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;}
+.modal-x:hover{background:rgba(255,255,255,.12);color:var(--text);}
+
+/* ── QUIZ INTERIOR ── */
+.m-badge{display:inline-block;border-radius:50px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 14px;margin-bottom:14px;}
+.m-title{font-family:var(--fs);font-size:clamp(20px,3.5vw,27px);font-weight:700;line-height:1.25;margin-bottom:16px;}
+
+/* Round counter badge */
+.round-badge{display:inline-flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:var(--muted);}
+.round-num{font-family:var(--fd);font-size:22px;line-height:1;}
+
+.prog-bar{width:100%;height:4px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:4px;transition:width .45s ease;}
+.prog-lbl{font-size:11px;color:var(--muted);margin-top:7px;display:flex;justify-content:space-between;}
+
+.q-text{font-family:var(--fs);font-size:clamp(16px,2.5vw,20px);line-height:1.55;margin:24px 0 20px;}
+
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.opt{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:var(--text);font-family:var(--fb);font-size:14px;line-height:1.4;transition:all .2s;}
+.opt:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);transform:translateY(-2px);}
+.opt.sel{background:rgba(26,107,255,.15);border-color:var(--blue);}
+.opt.ok{background:rgba(198,255,0,.1);border-color:var(--lime);pointer-events:none;}
+.opt.ng{background:rgba(255,60,60,.1);border-color:#ff4444;pointer-events:none;}
+.opt.dis{pointer-events:none;opacity:.55;}
+.opt-ltr{font-size:10px;opacity:.45;display:block;margin-bottom:5px;font-weight:700;}
+
+.tf-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px;}
+.tf-btn{padding:30px 16px;border-radius:16px;border:2px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;font-size:18px;font-weight:800;font-family:var(--fb);color:var(--text);transition:all .25s;text-align:center;letter-spacing:1px;}
+.tf-btn:hover{transform:translateY(-4px);}
+.tf-v:hover{border-color:var(--lime);color:var(--lime);background:rgba(198,255,0,.08);}
+.tf-f:hover{border-color:#ff4444;color:#ff4444;background:rgba(255,60,60,.08);}
+.tf-btn.ok{border-color:var(--lime);color:var(--lime);background:rgba(198,255,0,.1);pointer-events:none;}
+.tf-btn.ng{border-color:#ff4444;color:#ff4444;background:rgba(255,60,60,.1);pointer-events:none;}
+.tf-btn.dis{pointer-events:none;}
+
+.fact-box{display:none;margin-top:14px;padding:14px 18px;background:rgba(255,255,255,.04);border-radius:12px;font-size:13px;color:var(--muted);line-height:1.65;border-left:3px solid var(--blue);}
+
+.nav-row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+.btn-back{background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--muted);padding:12px 22px;border-radius:50px;cursor:pointer;font-size:13px;font-family:var(--fb);transition:all .2s;}
+.btn-back:hover{border-color:rgba(255,255,255,.3);color:var(--text);}
+.btn-next{padding:12px 28px;border-radius:50px;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:var(--fb);transition:transform .2s,box-shadow .2s;}
+.btn-next.cb{background:var(--blue);color:#fff;box-shadow:0 4px 24px rgba(26,107,255,.4);}
+.btn-next.cl{background:var(--lime);color:#000;box-shadow:0 4px 24px rgba(198,255,0,.3);}
+.btn-next.cp{background:var(--purple);color:#fff;box-shadow:0 4px 24px rgba(139,47,255,.4);}
+.btn-next:hover{transform:scale(1.04);}
+
+/* Result */
+.res-wrap{text-align:center;padding:10px 0;}
+.res-emoji{font-size:80px;display:block;margin-bottom:14px;animation:bounce-pop .6s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes bounce-pop{from{opacity:0;transform:scale(.2);}to{opacity:1;transform:scale(1);}}
+.res-score{font-family:var(--fd);font-size:80px;display:block;margin-bottom:4px;}
+.res-title{font-family:var(--fd);font-size:clamp(28px,5vw,44px);letter-spacing:1px;margin-bottom:10px;}
+.res-sub{font-family:var(--fs);font-style:italic;font-size:17px;color:var(--muted);margin-bottom:16px;}
+.res-desc{font-size:14px;color:var(--muted);line-height:1.75;max-width:460px;margin:0 auto 28px;}
+.res-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.play-again-hint{font-size:12px;color:var(--muted);margin-top:12px;font-style:italic;}
+.share-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
+.share-btn{display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:50px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text);cursor:pointer;font-size:13px;font-family:var(--fb);transition:all .2s;}
+.share-btn:hover{background:rgba(255,255,255,.08);}
+
+@keyframes fade-rise{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px;}
+
+@media(max-width:600px){
+  .modal{padding:22px 16px;}
+  .opts-grid{grid-template-columns:1fr;}
+  input[type=range].vol{width:60px;}
+  .badge-hd{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+</div>
+<div class="grid-bg"></div>
+
+<!-- HERO — compact logo header -->
+<section id="hero">
+  <div class="neon-top"></div>
+  <div class="live-pill"><span class="live-dot"></span>Ao Vivo Agora</div>
+  <div class="big-logo">
+    <span class="q">Q</span><span class="apo">'</span><span class="sh">SHOW</span>
+  </div>
+  <p class="tagline">A música que pulsa no seu ritmo</p>
+</section>
+
+
+<!-- SECTION HEADER -->
+<div class="sec-head">
+  <h2>QUIZZES EXCLUSIVOS</h2>
+  <p>4 perguntas por rodada — sempre diferentes! Volte e jogue de novo para novos desafios 🎲</p>
+</div>
+
+<!-- CARDS -->
+<div class="quiz-grid">
+  <div class="qcard cb" onclick="openQuiz('personality')" style="animation-delay:.05s">
+    <div class="qnum">01</div><div class="qico cb">🎭</div>
+    <div class="qtag">Personalidade</div>
+    <div class="qtitle">Que Artista Você É?</div>
+    <div class="qdesc">Responda 4 perguntas e descubra qual ídolo da música combina com sua essência. Cada rodada tem perguntas diferentes!</div>
+    <div class="qfoot"><span class="qqs">4 perguntas · banco com 20</span><button class="qbtn cb">Jogar →</button></div>
+  </div>
+
+  <div class="qcard cl" onclick="openQuiz('guess')" style="animation-delay:.1s">
+    <div class="qnum">02</div><div class="qico cl">🎧</div>
+    <div class="qtag">Desafio Visual</div>
+    <div class="qtitle">Adivinhe o Artista!</div>
+    <div class="qdesc">Clues e dicas enigmáticas. Identifique o artista antes de revelar a resposta. Perguntas rotativas a cada rodada!</div>
+    <div class="qfoot"><span class="qqs">4 perguntas · banco com 20</span><button class="qbtn cl">Jogar →</button></div>
+  </div>
+
+  <div class="qcard cp" onclick="openQuiz('love')" style="animation-delay:.15s">
+    <div class="qnum">03</div><div class="qico cp">💜</div>
+    <div class="qtag">Amor & Destino</div>
+    <div class="qtitle">O Mapa do Nosso Amor</div>
+    <div class="qdesc">Perguntas profundas sobre valores e sonhos revelam o perfil da sua alma gêmea. 4 por rodada, sempre renovadas!</div>
+    <div class="qfoot"><span class="qqs">4 perguntas · banco com 20</span><button class="qbtn cp">Jogar →</button></div>
+  </div>
+
+  <div class="qcard cb" onclick="openQuiz('style')" style="animation-delay:.2s">
+    <div class="qnum">04</div><div class="qico cb">🎶</div>
+    <div class="qtag">Estilo Musical</div>
+    <div class="qtitle">Qual É o Seu Estilo?</div>
+    <div class="qdesc">Descubra gêneros e artistas que você vai amar mas ainda não conhece. Novas perguntas a cada vez que jogar!</div>
+    <div class="qfoot"><span class="qqs">4 perguntas · banco com 20</span><button class="qbtn cb">Jogar →</button></div>
+  </div>
+
+  <div class="qcard cl" onclick="openQuiz('truefalse')" style="animation-delay:.25s">
+    <div class="qnum">05</div><div class="qico cl">⚡</div>
+    <div class="qtag">Pop Culture</div>
+    <div class="qtitle">Verdadeiro ou Falso?</div>
+    <div class="qdesc">Fofocas e fatos marcantes de celebridades. Rápido e divertido! Cada rodada sorteia 4 do banco de 20 perguntas.</div>
+    <div class="qfoot"><span class="qqs">4 perguntas · banco com 20</span><button class="qbtn cl">Jogar →</button></div>
+  </div>
+
+  <div class="qcard cp" onclick="openQuiz('radio')" style="animation-delay:.3s">
+    <div class="qnum">06</div><div class="qico cp">📻</div>
+    <div class="qtag">Q'SHOW</div>
+    <div class="qtitle">Você Conhece a Q'SHOW?</div>
+    <div class="qdesc">Teste seu conhecimento sobre música e cultura. 4 perguntas por rodada, sempre com combinações diferentes!</div>
+    <div class="qfoot"><span class="qqs">4 perguntas · banco com 20</span><button class="qbtn cp">Jogar →</button></div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-logo">Q'SHOW</div>
+  <p>© 2025 Q'SHOW — Todos os direitos reservados</p>
+  <p style="margin-top:6px;">Feito com 💙 para quem vive de música</p>
+</footer>
+
+<!-- OVERLAY -->
+<div id="overlay">
+  <div class="modal">
+    <button class="modal-x" onclick="closeQuiz()">✕</button>
+    <div id="mc"></div>
+  </div>
+</div>
+
+
+<script>
+
+
+/* ═══════════════════════════════════════
+   BANCO DE PERGUNTAS — 20 por quiz
+   Sistema: sorteia 4 aleatórias por rodada
+   Não repete na mesma rodada.
+   A cada novo jogo, nova combinação.
+═══════════════════════════════════════ */
+const BANK = {
+
+/* ────────────────────────────────────
+   QUIZ 1 — PERSONALIDADE (20 perguntas)
+──────────────────────────────────── */
+personality: {
+  title:"Que Artista Você É?", type:"Personalidade", color:"cb",
+  badge:"background:rgba(26,107,255,.15);color:#5599FF",
+  prog:"linear-gradient(90deg,#1A6BFF,#5599FF)",
+  results:[
+    {emoji:"👑",title:"VOCÊ É BEYONCÉ",sub:"Rainha Implacável",
+     desc:"Determinada, perfeccionista e imbatível. Você planeja cada detalhe e transforma tudo em arte. Sua presença transforma o clima de qualquer espaço — e as pessoas percebem."},
+    {emoji:"🌟",title:"VOCÊ É FREDDIE MERCURY",sub:"O Ícone Eterno",
+     desc:"Extravagante, carismático e irrepetível. Você foi feito para brilhar. Sua criatividade não cabe em caixas e sua personalidade preenche qualquer sala que você entre."},
+    {emoji:"🖤",title:"VOCÊ É BILLIE EILISH",sub:"A Voz da Geração",
+     desc:"Misterioso, autêntico e à frente do seu tempo. Você não segue tendências — você as cria. Sua profundidade emocional é o que te torna verdadeiramente especial."},
+    {emoji:"🎤",title:"VOCÊ É ADELE",sub:"A Emoção em Pessoa",
+     desc:"Genuíno, intenso e absolutamente inesquecível. Suas palavras tocam o coração de quem ouve. Você prefere a verdade crua à perfeição — e isso te torna único."}
+  ],
+  questions:[
+    {q:"Como você costuma começar a manhã?",opts:["Música no volume máximo pra acordar","Silêncio absoluto por pelo menos 1 hora","Podcast ou notícias como trilha sonora","Cantando no chuveiro sem nenhuma vergonha"]},
+    {q:"Qual ambiente mais desperta sua criatividade?",opts:["Palco com luzes e multidão vibrando","Estúdio íntimo e silencioso de madrugada","Praia ao entardecer, descalço na areia","Cidade à noite com neon e movimento"]},
+    {q:"Como você lida com as redes sociais?",opts:["Posto tudo — adoro interagir com todos","Uso só o necessário, sem excessos","Prefiro muito o mundo offline ao digital","Sou misterioso: apareço raramente mas impacto sempre"]},
+    {q:"Se você tivesse uma banda, qual seria seu papel?",opts:["Vocalista principal — centro das atenções","Compositor que escreve todos os hits","Guitarrista que rouba a cena nos solos","Produtor que cria a sonoridade única da banda"]},
+    {q:"Quando alguém te elogia sinceramente, você:",opts:["Agradece com entusiasmo e retribui","Fica envergonhado mas feliz por dentro","Acha que ainda pode melhorar muito mais","Já esperava — sabia que estava indo bem"]},
+    {q:"Qual seria o tema da sua turnê mundial?",opts:["Empoderamento e força — levantar multidões","Arte e performance — experiência sensorial única","Autenticidade e vulnerabilidade — verdade crua","Diversão e energia — show que ninguém esquece"]},
+    {q:"O que te move mais na vida?",opts:["Superar seus próprios limites todo dia","Criar algo que nunca existiu antes no mundo","Conectar com pessoas em nível emocional profundo","Ser lembrado como alguém que mudou algo"]},
+    {q:"Qual é o seu maior medo?",opts:["Fracassar publicamente depois de tanto esforço","Perder a criatividade e a inspiração","Não ser compreendido pelas pessoas que amo","Ser completamente esquecido — como se nunca tivesse existido"]},
+    {q:"Como você reage a críticas duras?",opts:["Transforma em combustível para evoluir mais","Analisa friamente e descarta o que não serve","Sente fundo, mas aprende e segue em frente","Responde criando uma obra ainda melhor"]},
+    {q:"Se sua vida fosse um álbum, o título seria:",opts:["'Renaissance' — renascimento constante","'Bohemian Rhapsody' — ópera do caos e beleza","'When We All Fall Asleep' — intensidade nas sombras","'21' — amadurecimento através da dor"]},
+    {q:"O que você nunca abriria mão na vida?",opts:["Da liberdade de ser exatamente quem sou","Da possibilidade de criar sem restrições","De estar perto das pessoas que amo","Do reconhecimento pelo que faço e construo"]},
+    {q:"Como você prefere aprender algo novo?",opts:["Jogando de cabeça — errando e corrigindo","Observando atentamente antes de agir","Com um mentor que já fez isso antes","Estudando sozinho no meu ritmo e tempo"]},
+    {q:"Qual é a sua relação com o palco ou holofote?",opts:["Adoro — é onde me sinto mais vivo","Fico nervoso mas me supero sempre","Prefiro bastidores — o trabalho me interessa mais","Me adapto — palco ou não, me saio bem"]},
+    {q:"Quando está triste, você prefere:",opts:["Ouvir música bem alta e chorar sem filtro","Escrever ou criar algo sobre o que sente","Rodeado de amigos e distrações","Ficar completamente sozinho até passar"]},
+    {q:"Sua maior força como pessoa é:",opts:["A disciplina e dedicação sem igual","A criatividade ilimitada que me move","A empatia e conexão com as pessoas","A determinação de nunca desistir"]},
+    {q:"Se pudesse colaborar com qualquer artista, quem seria?",opts:["Alguém que dobra o meu talento — dueto épico","Um produtor visionário que eleva tudo","Um artista completamente diferente de mim","Alguém da minha área que eu admiro há anos"]},
+    {q:"Qual frase define melhor sua essência?",opts:["Nasci para o palco e ele me espera","A arte é minha confissão mais honesta","Cada dia é uma chance de reinventar tudo","Sou incompreendido — e isso me torna especial"]},
+    {q:"Como você age quando é injustiçado?",opts:["Reage publicamente com força e convicção","Processa internamente e age no momento certo","Conversa diretamente com quem errou","Canaliza a raiva para criar algo extraordinário"]},
+    {q:"O que o sucesso significa para você?",opts:["Impacto — mudar a vida de pelo menos uma pessoa","Legado — criar algo que dure além de mim","Reconhecimento — ser valorizado pelo que sou","Liberdade — poder fazer exatamente o que quero"]},
+    {q:"Qual ritmo representa mais sua energia?",opts:["Pop poderoso — explosivo e contagiante","Rock clássico — intenso e visceral","R&B suave — profundo e emocional","Balada — honesto e direto ao coração"]}
+  ]
+},
+
+/* ────────────────────────────────────
+   QUIZ 2 — ADIVINHE O ARTISTA (20)
+──────────────────────────────────── */
+guess: {
+  title:"Adivinhe o Artista!", type:"Desafio Visual", color:"cl",
+  badge:"background:rgba(198,255,0,.1);color:#C6FF00",
+  prog:"linear-gradient(90deg,#AAEE00,#C6FF00)",
+  isTrivia:true,
+  questions:[
+    {q:"🔍 Britânica. Perdeu o amor, ganhou o mundo. 'Hello', 'Rolling in the Deep', '21'. Voz inconfundível de barítono feminino. Quem é?",opts:["Amy Winehouse","Adele","Duffy","Paloma Faith"],answer:1,fact:"Adele! '21' vendeu mais de 31 milhões de cópias e é um dos álbuns mais vendidos da história."},
+    {q:"🔍 Abel Tesfaye. Canadense. Óculos escuros eternos. 'Blinding Lights', 'Starboy', 'Save Your Tears'. Quem é?",opts:["Drake","NAV","The Weeknd","Tory Lanez"],answer:2,fact:"The Weeknd! Um dos artistas com mais streams da história — 'Blinding Lights' ficou mais de 90 semanas na Billboard Hot 100."},
+    {q:"🔍 Jamaicano. 'No Woman No Cry', 'Redemption Song', 'One Love'. Morreu em 1981. Reggae para o mundo inteiro. Quem é?",opts:["Peter Tosh","Burning Spear","Bob Marley","Jimmy Cliff"],answer:2,fact:"Bob Marley! O embaixador eterno do reggae e da paz. Seu legado é ouvido em mais de 200 países."},
+    {q:"🔍 'Envolver' chegou ao #1 global do Spotify em 2022. Carioca. Atriz e empresária. Cantora de funk e pop. Quem é?",opts:["Ludmilla","MC Carol","Valesca Popozuda","Anitta"],answer:3,fact:"Anitta! Primeira artista solo brasileira a chegar ao topo do Spotify Global — marco histórico para a música brasileira."},
+    {q:"🔍 Moonwalk. Thriller. Luva branca. 'Rei do Pop'. Morreu em 2009. Maior performer e vendedor de discos da história. Quem é?",opts:["Prince","James Brown","Michael Jackson","Stevie Wonder"],answer:2,fact:"Michael Jackson! Thriller permanece como o álbum mais vendido da história, com 66+ milhões de cópias."},
+    {q:"🔍 Fenômeno do trap nacional. Álbum '1020'. Produção futurista e introspectiva. São Paulo. Colaborou com WIU e Oruam. Quem é?",opts:["Filipe Ret","BK'","Matuê","Don L"],answer:2,fact:"Matuê! Um dos artistas mais inovadores do trap e rap nacional. '1020' é considerado um álbum cult da cena."},
+    {q:"🔍 Mineiro. Compositor genial. 'Como Nossos Pais', 'O Que Será', 'Cálice'. MPB. Exilado durante a ditadura. Quem é?",opts:["Chico Buarque","Milton Nascimento","Caetano Veloso","Gilberto Gil"],answer:0,fact:"Chico Buarque! Um dos maiores compositores da história da MPB — suas músicas são patrimônio cultural do Brasil."},
+    {q:"🔍 Baiana. Rainha do Axé. 'Axé Bahia', 'Swing da Cor', 'Música de Exportação'. Shows grandiosos. Defensora da cultura LGBT. Quem é?",opts:["Claudinha","Ivete Sangalo","Chiclete com Banana","Daniela Mercury"],answer:3,fact:"Daniela Mercury! Ícone do axé music — 'Swing da Cor' é um dos maiores hits da história da música baiana."},
+    {q:"🔍 Canadense. Começou tocando guitarra nas ruas de Toronto. 'Shape of You', 'Thinking Out Loud', 'Bad Habits'. Quem é?",opts:["Justin Bieber","Shawn Mendes","Ed Sheeran","Conan Gray"],answer:2,fact:"Ed Sheeran! 'Shape of You' é uma das músicas mais streamadas da história do Spotify, com bilhões de plays."},
+    {q:"🔍 Criou personagens como Ziggy Stardust. 'Heroes', 'Space Oddity', 'Let's Dance'. Camaleão do Rock. Morreu em 2016. Quem é?",opts:["Elton John","Iggy Pop","David Bowie","Lou Reed"],answer:2,fact:"David Bowie! Revolucionou o rock com alter egos únicos. Morreu 2 dias após lançar seu último álbum 'Blackstar'."},
+    {q:"🔍 Quarteto de Liverpool. 'Hey Jude', 'Let It Be', 'Yesterday'. A banda mais influente da história. Quem são?",opts:["The Rolling Stones","The Beatles","The Who","Led Zeppelin"],answer:1,fact:"The Beatles! Com mais de 600 milhões de discos vendidos, são a banda mais vendida e influente da história da música."},
+    {q:"🔍 Ela veio da TV. 'Shake It Off', 'Anti-Hero', 'Blank Space'. 12 Grammys. Maior turnê da história. Quem é?",opts:["Katy Perry","Demi Lovato","Taylor Swift","Ariana Grande"],answer:2,fact:"Taylor Swift! A The Eras Tour quebrou recordes históricos, tornando-se a turnê mais rentável de todos os tempos."},
+    {q:"🔍 Rapper de Compton. 'HUMBLE.', 'Alright', 'King Kunta'. Considerado o maior letrista vivo do hip hop. Quem é?",opts:["J. Cole","Jay-Z","Kendrick Lamar","Drake"],answer:2,fact:"Kendrick Lamar! Em 2023 ganhou o Pulitzer Prize — o primeiro músico de hip hop a receber o prêmio literário mais prestigioso dos EUA."},
+    {q:"🔍 Dupla sertaneja. 'Evidências' é considerado o maior hino do sertanejo raiz. Irmãos mineiros. Quem são?",opts:["Zezé Di Camargo & Luciano","Rick & Renner","Chitãozinho & Xororó","João Bosco & Vinícius"],answer:2,fact:"Chitãozinho & Xororó! 'Evidências' é considerada a música sertaneja mais icônica da história do Brasil."},
+    {q:"🔍 Artista não-binário. 'Bad Guy', 'Happier Than Ever', 'Ocean Eyes'. Ganhou 5 Grammys numa única noite. Quem é?",opts:["Halsey","Clairo","Billie Eilish","Tove Lo"],answer:2,fact:"Billie Eilish! Em 2020 ganhou as 4 principais categorias do Grammy — feito que só os Beatles tinham alcançado antes."},
+    {q:"🔍 Vocalista do Metallica. 'Enter Sandman', 'Nothing Else Matters', 'Master of Puppets'. Metal icônico. Quem é?",opts:["James Hetfield","Dave Mustaine","Kurt Cobain","Ozzy Osbourne"],answer:0,fact:"James Hetfield! Vocalista e guitarrista do Metallica — uma das bandas de metal mais vendidas e influentes da história."},
+    {q:"🔍 Sambista carioca. 'Deixa a Vida Me Levar', 'Leva Eu'. Baianinha da Bahia. Sambão puro e alegre. Quem é?",opts:["Péricles","Diogo Nogueira","Zeca Pagodinho","Rodriguinho"],answer:2,fact:"Zeca Pagodinho! Um dos maiores sambistas do Brasil — sua voz e simplicidade são marcas inconfundíveis."},
+    {q:"🔍 Artista albanesa criada nos EUA. 'Rain On Me', 'Poker Face', 'Bad Romance'. Chama de 'Little Monsters' seus fãs. Quem é?",opts:["Nicki Minaj","Madonna","Lady Gaga","Katy Perry"],answer:2,fact:"Lady Gaga! Além de cantora, é atriz premiada — ganhou o Oscar por 'Shallow' do filme Nasce Uma Estrela em 2019."},
+    {q:"🔍 Músico de Minas Gerais. 'Maria, Maria', 'Clube da Esquina'. MPB profunda e espiritual. Voz única e rasgada. Quem é?",opts:["Chico Buarque","Djavan","Milton Nascimento","Ivan Lins"],answer:2,fact:"Milton Nascimento! Considerado um dos maiores cantores e compositores do mundo — sua voz já foi comparada a instrumentos de cordas."},
+    {q:"🔍 Trio inglês. 'Creep', 'Karma Police', 'Paranoid Android'. Rock alternativo dos anos 90. Quem são?",opts:["Oasis","Blur","Radiohead","Suede"],answer:2,fact:"Radiohead! 'OK Computer' (1997) é frequentemente eleito um dos melhores álbuns da história da música rock."}
+  ]
+},
+
+/* ────────────────────────────────────
+   QUIZ 3 — AMOR (20 perguntas)
+──────────────────────────────────── */
+love: {
+  title:"O Mapa do Nosso Amor", type:"Amor & Destino", color:"cp",
+  badge:"background:rgba(139,47,255,.15);color:#BB77FF",
+  prog:"linear-gradient(90deg,#6B10EE,#BB77FF)",
+  results:[
+    {emoji:"🌊",title:"ALMA GÊMEA AVENTUREIRA",sub:"Livre e Espontânea",
+     desc:"Você precisa de alguém que dance na chuva, faça planos de última hora e veja cada dia como uma nova aventura. Sua alma gêmea é energética, espontânea e te enxerga como parceiro de todas as histórias."},
+    {emoji:"🌹",title:"ALMA GÊMEA ROMÂNTICA",sub:"Gentil e Atenciosa",
+     desc:"Cartas escritas à mão, flores sem motivo, jantar à luz de velas. Você merece alguém que acredita nos pequenos gestos e te faz sentir a pessoa mais especial de todo o universo."},
+    {emoji:"🤝",title:"ALMA GÊMEA PARCEIRA",sub:"Cúmplice de Tudo",
+     desc:"Mais que paixão, você busca cumplicidade real. Sua alma gêmea é seu melhor amigo — alguém com quem você cresce, ri, chora e enfrenta cada tempestade da vida junto."},
+    {emoji:"🔥",title:"ALMA GÊMEA APAIXONADA",sub:"Intensa e Magnética",
+     desc:"Você vibra na frequência da intensidade. Sua alma gêmea é magnética e apaixonante — alguém cuja presença muda o sabor de cada dia e faz a vida parecer um filme incrível."}
+  ],
+  questions:[
+    {q:"O que é absolutamente imprescindível num relacionamento?",opts:["Cumplicidade e amizade verdadeira","Paixão e atração física intensa","Crescimento mútuo e apoio nos sonhos","Liberdade e respeito ao espaço individual"]},
+    {q:"Numa primeira data, qual seria o cenário perfeito?",opts:["Jantar íntimo à luz de velas","Show ou festival de música ao vivo","Trilha ou aventura na natureza","Cinema e conversa longa sem pressa"]},
+    {q:"Como você demonstra amor pelas pessoas importantes?",opts:["Palavras gentis, elogios e declarações frequentes","Presença constante e atenção total","Presentes surpresa e gestos inesperados","Toque físico, abraços e carinho constante"]},
+    {q:"O que te faz se apaixonar de verdade?",opts:["Quando a pessoa tem uma história única e profunda","Quando me faz rir de um jeito que ninguém mais faz","Quando demonstra ambição e tem objetivos claros","Quando é vulnerável e honesta desde o início"]},
+    {q:"Quando está de olho em alguém, como você age?",opts:["Fico tímido e mando sinais indiretos","Dou o primeiro passo diretamente","Espero ela tomar a iniciativa","Fico mais próximo no dia a dia e deixo rolar"]},
+    {q:"Qual seria seu maior medo num relacionamento sério?",opts:["Perder a identidade e me dissolver no outro","Que a rotina mate a paixão e o desejo","Que o parceiro não cresça junto comigo","Ser traído por alguém em quem confiei fundo"]},
+    {q:"Quando você e o parceiro discutem, o que acontece?",opts:["Resolvo na hora — não consigo dormir brigado","Dou espaço e retomo quando estou calmo","Escrevo uma mensagem longa com tudo que sinto","Cedo rápido só para reestabelecer a paz"]},
+    {q:"Qual dessas atitudes de amor te toca mais?",opts:["Uma carta escrita à mão com detalhes do que sente","Uma viagem surpresa para lugar desconhecido","Uma noite sem celular, só nós dois no mundo","Uma playlist criada especialmente para você"]},
+    {q:"O amor, pra você, é fundamentalmente:",opts:["Uma escolha consciente que se renova todo dia","Um sentimento avassalador que toma conta de tudo","Uma parceria segura, madura e de confiança","Um destino que já estava escrito antes de se conhecerem"]},
+    {q:"Como você prefere que seu parceiro te apoie nos momentos difíceis?",opts:["Presente ao meu lado sem precisar falar nada","Me ouvindo ativamente e validando o que sinto","Dando soluções práticas para o problema","Me distraindo para que eu saia do estado negativo"]},
+    {q:"Qual música melhor descreve seu estado quando apaixonado?",opts:["'Evidências' — melancolia e amor intenso","'Eu Sei Que Vou Te Amar' — paixão elegante","'Te Amo' — intensidade e vulnerabilidade","'Can't Help Falling in Love' — destino e entrega"]},
+    {q:"O que você procura antes de tudo num parceiro?",opts:["Alguém com quem eu possa ser completamente eu mesmo","Alguém que me desafie a crescer sempre","Alguém que compartilhe os mesmos valores e sonhos","Alguém que me faça sentir seguro e estável"]},
+    {q:"Como você agiria se estivesse distante do(a) parceiro(a)?",opts:["Ligaria e mandaria mensagem o tempo todo","Confiaria plenamente e viveria a distância com paz","Planejaria visitas surpresa para eliminar a saudade","Sofreria muito — não sei se aguentaria a distância"]},
+    {q:"Qual é o seu tipo de ciúme?",opts:["Nenhum — confio plenamente e sem questionar","Leve — só me manifesto quando há motivo real","Médio — fico inquieto mas não faço cena","Intenso — amo demais para não sentir ciúme"]},
+    {q:"Como você imagina o relacionamento perfeito daqui a 10 anos?",opts:["Viajando juntos com mochila nas costas pelo mundo","Numa casa bonita com rotina amorosa e estável","Crescendo profissionalmente lado a lado","Com filhos e família grande ao redor"]},
+    {q:"O que você nunca perdoaria num relacionamento?",opts:["Traição — não existe segunda chance pra isso","Mentira constante — prefiro a verdade que dói","Abandono emocional — indiferença é cruel","Falta de respeito publicamente — humilhação não"]},
+    {q:"Como você expressa saudade?",opts:["Mando uma mensagem falando o que estou sentindo","Apareço sem avisar só pra ver a pessoa","Espero o momento certo para falar pessoalmente","Escuto as músicas que me lembram da pessoa"]},
+    {q:"Qual é a coisa mais importante que você quer em comum com seu parceiro?",opts:["Os mesmos sonhos grandes para o futuro","O mesmo senso de humor e leveza na vida","Os mesmos valores sobre família e amor","O mesmo ritmo de vida e rotina diária"]},
+    {q:"Quando você percebe que está apaixonado de verdade?",opts:["Quando penso na pessoa antes de dormir todo dia","Quando quero que ela seja a primeira a saber das minhas novidades","Quando prefiro ficar com ela a fazer qualquer outra coisa","Quando sinto um misto de alegria e nervosismo só de pensar nela"]},
+    {q:"Qual é o seu idioma do amor principal?",opts:["Palavras de afirmação — elogios e declarações","Tempo de qualidade — atenção exclusiva e presente","Toque físico — abraços, beijos e carinho","Atos de serviço — fazer coisas práticas pela pessoa"]}
+  ]
+},
+
+/* ────────────────────────────────────
+   QUIZ 4 — ESTILO MUSICAL (20)
+──────────────────────────────────── */
+style: {
+  title:"Qual É o Seu Estilo Musical?", type:"Estilo Musical", color:"cb",
+  badge:"background:rgba(26,107,255,.15);color:#5599FF",
+  prog:"linear-gradient(90deg,#1A6BFF,#8B2FFF)",
+  results:[
+    {emoji:"🎸",title:"POP ALTERNATIVO",sub:"Refinado e Independente",
+     desc:"Você vai além do mainstream. Explore: Arctic Monkeys, Tame Impala, The 1975, Clairo. No Brasil: Duda Beat, Mahmundi, Johnny Hooker, Los Hermanos, Boogarins."},
+    {emoji:"🎛️",title:"ELETRÔNICO / DANCE",sub:"Pista até o Amanhecer",
+     desc:"Você vive pela batida perfeita. Descubra: Fred Again, Peggy Gou, Disclosure, Kaytranada. Cena BR: Alok, Vintage Culture, Zerb, KVSH, Arton."},
+    {emoji:"🎷",title:"R&B / SOUL / NEO SOUL",sub:"Alma Profunda",
+     desc:"Você sente tudo em dobro. Explore: H.E.R., Daniel Caesar, Frank Ocean, SZA. No Brasil: Liniker, Gloria Groove, Luedji Luna, Baco Exu do Blues."},
+    {emoji:"🎤",title:"HIP HOP / RAP",sub:"Flow e Autenticidade",
+     desc:"Você valoriza letra, ritmo e verdade. Explore: Kendrick Lamar, Tyler The Creator, Saba. Cena BR: BK', Don L, Racionais, Filipe Ret, Drikka."}
+  ],
+  questions:[
+    {q:"Qual cenário é perfeito para ouvir sua música favorita?",opts:["Festival ao ar livre com multidão agitada","Quarto escuro com headphone de qualidade","Num café olhando a chuva cair pela janela","Reunião animada com amigos em casa"]},
+    {q:"O que você mais aprecia numa letra de música?",opts:["Profundidade filosófica e imagens poéticas","Batida e flow — o ritmo fala mais que palavras","Histórias de amor, dor e emoções reais","Crítica social, protesto e consciência"]},
+    {q:"Qual instrumento te emociona mais ao ouvir?",opts:["Guitarra elétrica com muito feeling","Sintetizador e elementos eletrônicos","Violão acústico ou piano ao natural","Saxofone, trompete ou baixo groovado"]},
+    {q:"Sua festa ideal tem:",opts:["House e eletrônico até o amanhecer","Sertanejo e forró pra dançar sem parar","Rock e indie num espaço ao ar livre","Hip hop, trap e freestyle improvisado"]},
+    {q:"Você ouve música principalmente para:",opts:["Trabalhar ou estudar com foco profundo","Dançar, se soltar e esquecer tudo","Sentir e processar o que está vivendo","Descobrir novidades e expandir horizontes"]},
+    {q:"Qual período do dia você mais curte ouvir?",opts:["De manhã pra começar com energia","No trajeto — ônibus, metrô, a pé","À noite antes de dormir, volume baixo","O dia inteiro, em tudo que faz"]},
+    {q:"O que você mais valoriza numa música?",opts:["A melodia que gruda na cabeça o dia todo","A produção inovadora e impecável","A autenticidade e verdade do artista","A energia que te faz mover o corpo"]},
+    {q:"Qual artista internacional mais te agrada?",opts:["Frank Ocean","Dua Lipa","Post Malone","Radiohead"]},
+    {q:"Qual ritmo brasileiro ressoa mais com você?",opts:["MPB e bossa nova sofisticada","Funk, pagode e baile popular","Rap, trap e hip hop nacional","Música eletrônica e pop contemporâneo"]},
+    {q:"Como você reage ao ouvir uma música incrível pela primeira vez?",opts:["Coloca em repeat por dias sem parar","Compartilha imediatamente com todo mundo","Pesquisa tudo sobre o artista e o álbum","Busca músicas parecidas para montar uma playlist"]},
+    {q:"Qual palavra define melhor sua relação com a música?",opts:["Descoberta — sempre buscando algo novo","Evasão — ela me tira da realidade","Espelho — me ajuda a entender o que sinto","Energia — me faz agir e me mover"]},
+    {q:"Quando você se sente triste, qual estilo você coloca?",opts:["Indie ou alternativo melancólico","Eletrônico para entrar em transe","R&B ou soul — choro com elegância","Rap — deixo a raiva sair com a batida"]},
+    {q:"O que te afasta de uma música na hora?",opts:["Letra vazia e sem nenhum significado","Produção genérica e sem identidade própria","Falta de emoção e sentimento verdadeiro","Sem ritmo — música que não te faz mover"]},
+    {q:"Qual era musical você gostaria de ter vivido?",opts:["Anos 60–70 — rock psicodélico e revolução","Anos 80 — synthpop, new wave e estética neon","Anos 90 — grunge, rap e alternativo crú","Anos 2000 — indie, emo e hip hop efervescente"]},
+    {q:"Como você normalmente descobre músicas novas?",opts:["Algoritmo do Spotify — confio nas recomendações","Dicas de amigos com gosto parecido ao meu","Explorando playlists de gêneros desconhecidos","Seguindo artistas que amo para ver com quem colaboram"]},
+    {q:"Qual artista brasileiro mais te representa?",opts:["Chico Buarque ou Milton Nascimento — MPB profunda","Ludmilla ou Anitta — pop e funk vibrante","Racionais ou BK' — rap e consciência","Alok ou Vintage Culture — eletrônico e pista"]},
+    {q:"Se fosse criar uma playlist para apresentar você a alguém, ela seria:",opts:["Viagens sonoras e descobertas inusitadas","Hits dançantes e músicas de bom humor","Músicas emocionais que revelam o que sinto","Clássicos e referências que moldaram meu gosto"]},
+    {q:"Como você ouve música em casa normalmente?",opts:["Alto, pelo som — preenche o ambiente inteiro","Fone de ouvido — quero sentir cada detalhe","Baixo ao fundo — trilha sonora do que faço","Vario muito — depende do humor do dia"]},
+    {q:"Qual concerto ou show você AMARIA assistir?",opts:["Um festival indie com 5 bandas que amo","Uma rave eletrônica que começa à meia-noite","Um show acústico íntimo de 300 pessoas","Uma grande arena com produção épica e pirotecnia"]},
+    {q:"O que você diria que a música faz na sua vida?",opts:["Completa — não consigo imaginar a vida sem ela","Ajuda — é minha terapia nas horas difíceis","Conecta — me une às pessoas e ao mundo","Inspira — é onde busco energia para criar"]}
+  ]
+},
+
+/* ────────────────────────────────────
+   QUIZ 5 — VERDADEIRO OU FALSO (20)
+──────────────────────────────────── */
+truefalse: {
+  title:"Verdadeiro ou Falso: Famosos", type:"Pop Culture", color:"cl",
+  badge:"background:rgba(198,255,0,.1);color:#C6FF00",
+  prog:"linear-gradient(90deg,#AAEE00,#C6FF00)",
+  isTrueFalse:true,
+  questions:[
+    {q:"Shakira bateu recordes de streaming com a música feita após a separação de Gerard Piqué.",answer:true,fact:"VERDADE! 'Bzrp Music Sessions Vol. 53' quebrou recordes históricos no Spotify em janeiro de 2023."},
+    {q:"Madonna nasceu em Nova York.",answer:false,fact:"FALSO! Madonna nasceu em Bay City, Michigan. Ela se mudou para Nova York para começar a carreira artística."},
+    {q:"Beyoncé é a artista com mais Grammys de toda a história da premiação.",answer:true,fact:"VERDADE! Com mais de 32 troféus, Beyoncé é a artista mais premiada da história do Grammy."},
+    {q:"Justin Bieber foi descoberto quando sua mãe publicou vídeos dele no TikTok.",answer:false,fact:"FALSO! Bieber foi descoberto no YouTube em 2008 pelo empresário Scooter Braun. O TikTok sequer existia na época!"},
+    {q:"Anitta foi a primeira artista solo brasileira a alcançar o #1 global do Spotify.",answer:true,fact:"VERDADE! 'Envolver' chegou ao topo do Spotify Global em março de 2022 — feito histórico para o Brasil!"},
+    {q:"Lady Gaga saltou do teto do estádio no intervalo do Super Bowl 2017.",answer:true,fact:"VERDADE! Gaga fez um salto aéreo épico do teto do NRG Stadium em Houston — considerado um dos melhores halftimes da história."},
+    {q:"O álbum 'Thriller' de Michael Jackson é o mais vendido da história com 66+ milhões de cópias.",answer:true,fact:"VERDADE! Thriller é o álbum mais vendido da história da música — e continua sendo, décadas depois de seu lançamento."},
+    {q:"The Weeknd declarou que não vai mais submeter trabalhos ao Grammy.",answer:true,fact:"VERDADE! Abel fez essa declaração pública em 2020, após 'After Hours' não receber nenhuma indicação mesmo sendo sucesso absoluto."},
+    {q:"Elton John escolheu seu nome artístico em homenagem ao físico Albert Einstein.",answer:false,fact:"FALSO! Ele misturou os nomes de dois colegas músicos: Elton Dean e Long John Baldry para criar o pseudônimo."},
+    {q:"Eminem é um dos artistas mais vendidos de todos os tempos, com mais de 220 milhões de cópias vendidas.",answer:true,fact:"VERDADE! Eminem vendeu mais de 220 milhões de álbuns mundialmente, sendo um dos maiores vendedores da história."},
+    {q:"Taylor Swift escreveu 'Bad Blood' inspirada numa briga com Katy Perry.",answer:true,fact:"VERDADE! Taylor confirmou que a música foi inspirada no conflito com Katy Perry por bailarinos de suas turnês."},
+    {q:"David Bowie e Mick Jagger gravaram juntos a música 'Under Pressure'.",answer:false,fact:"FALSO! 'Under Pressure' foi gravada por David Bowie com Freddie Mercury e o Queen. Mick Jagger não participou."},
+    {q:"Chris Martin, do Coldplay, foi casado com a atriz Gwyneth Paltrow.",answer:true,fact:"VERDADE! Chris e Gwyneth ficaram juntos de 2003 a 2016, quando anunciaram famosa 'separação consciente'."},
+    {q:"Tupac Shakur foi o primeiro rapper a ganhar o Pulitzer Prize.",answer:false,fact:"FALSO! O primeiro músico de hip hop a ganhar o Pulitzer foi Kendrick Lamar, em 2018, pelo álbum 'DAMN.'."},
+    {q:"Rihanna fundou a marca de beleza Fenty Beauty antes de parar de lançar álbuns.",answer:true,fact:"VERDADE! Rihanna lançou a Fenty Beauty em 2017 e desde então focou nos negócios — se tornando a musicista bilionária mais rica do mundo."},
+    {q:"Elvis Presley nunca se apresentou fora dos Estados Unidos ao longo de sua carreira.",answer:true,fact:"VERDADE! Surpreendente mas verdadeiro — Elvis nunca fez shows internacionais, exceto algumas apresentações no Canadá e no México."},
+    {q:"A música 'Bohemian Rhapsody' do Queen demorou mais de 3 semanas para ser gravada.",answer:true,fact:"VERDADE! A gravação de 'Bohemian Rhapsody' durou cerca de 3 semanas e utilizou mais de 180 camadas de vocais sobrepostos."},
+    {q:"Kurt Cobain, do Nirvana, era destro ao tocar guitarra.",answer:false,fact:"FALSO! Kurt Cobain era canhoto e tocava guitarra com a mão esquerda — ele até adaptou guitarras dextras para tocar."},
+    {q:"Ivete Sangalo representou o Brasil no American Music Awards.",answer:true,fact:"VERDADE! Ivete Sangalo foi indicada ao American Music Awards em 2015 na categoria Latin Contemporary Artist."},
+    {q:"A cantora Adele tem fobia de gaivotas.",answer:true,fact:"VERDADE! Adele revelou em entrevistas que tem fobia de gaivotas depois de uma gaivota ter roubado seu sorvete quando era criança."}
+  ]
+},
+
+/* ────────────────────────────────────
+   QUIZ 6 — Q'SHOW (20 perguntas)
+──────────────────────────────────── */
+radio: {
+  title:"Você Conhece a Q'SHOW?", type:"Q'SHOW", color:"cp",
+  badge:"background:rgba(139,47,255,.15);color:#BB77FF",
+  prog:"linear-gradient(90deg,#6B10EE,#BB77FF)",
+  isTrivia:true,
+  questions:[
+    {q:"O que diferencia uma rádio online de uma FM tradicional?",opts:["O som online é sempre pior","Pode ser ouvida no mundo inteiro pela internet","Só funciona em aparelhos especiais","Não pode ter publicidade"],answer:1,fact:"Rádio online = alcance global! Qualquer pessoa com internet ouve de qualquer canto do planeta."},
+    {q:"O que significa 'streaming' de áudio?",opts:["Baixar o arquivo no dispositivo","Receber e ouvir o áudio em tempo real pela internet","Gravar sua voz e publicar online","Comprar músicas em formato digital"],answer:1,fact:"Streaming é transmissão em tempo real — você ouve sem precisar baixar absolutamente nada!"},
+    {q:"Quais são as cores oficiais da Q'SHOW?",opts:["Vermelho, amarelo e verde","Azul, verde-limão e roxo","Preto, dourado e branco","Rosa, laranja e azul-claro"],answer:1,fact:"Azul, verde-limão e roxo — vibrantes e marcantes como nossa programação e energia!"},
+    {q:"Qual formato de áudio tem maior qualidade sonora?",opts:["MP3 a 128kbps","WAV ou FLAC sem compressão","AAC a 192kbps","OGG Vorbis a 96kbps"],answer:1,fact:"WAV e FLAC são lossless — sem perda de qualidade. É o que profissionais usam em estúdio!"},
+    {q:"O que é um locutor de rádio?",opts:["O técnico de transmissão","Quem apresenta e dá vida à programação","O compositor das músicas","O publicitário dos anúncios"],answer:1,fact:"O locutor é a voz e alma da rádio — ele conecta ouvintes às músicas e cria o clima único de cada programa!"},
+    {q:"Em que década surgiu o conceito de rádio pela internet?",opts:["Anos 70","Anos 80","Anos 90","Anos 2000"],answer:2,fact:"A primeira transmissão de rádio pela internet documentada foi em 1993, quando a internet comercial engatinhava!"},
+    {q:"O que é um 'podcast' em relação à rádio ao vivo?",opts:["A mesma coisa com nome diferente","Conteúdo gravado — você ouve quando quiser","Transmissão ao vivo de programa de rádio","Um tipo de anúncio sonoro digital"],answer:1,fact:"Podcast é áudio gravado sob demanda — diferente da rádio ao vivo! Você escolhe quando e onde ouvir."},
+    {q:"Como os ouvintes podem interagir com a Q'SHOW?",opts:["Apenas por carta física","Pelas redes sociais e plataformas digitais","Só pessoalmente na sede","Não é possível interagir"],answer:1,fact:"A Q'SHOW adora você! Redes sociais, WhatsApp e muito mais — sua participação faz parte da programação!"},
+    {q:"O que torna a curadoria musical de uma rádio importante?",opts:["Nenhuma importância — qualquer som serve","Garante qualidade e descobertas musicais relevantes","Serve só para cumprir exigências legais","Algoritmos fazem isso melhor que humanos"],answer:1,fact:"Boa curadoria é a essência de uma rádio incrível — é o que separa uma experiência única de um reprodutor aleatório!"},
+    {q:"Qual a melhor forma de apoiar a Q'SHOW?",opts:["Guardar segredo e não contar a ninguém","Compartilhar, curtir e indicar aos amigos","Reclamar das músicas nas redes sociais","Não há nada que o ouvinte possa fazer"],answer:1,fact:"Cada compartilhamento é um presente enorme! Juntos, levamos a Q'SHOW para todo o Brasil! 💙"},
+    {q:"O que é 'bitrate' num stream de áudio?",opts:["O tipo de música que está tocando","A velocidade e qualidade dos dados de áudio transmitidos","O número de músicas por hora","O nome do servidor de streaming"],answer:1,fact:"Bitrate é a taxa de dados do áudio — quanto maior, melhor a qualidade sonora da transmissão!"},
+    {q:"Por que músicas precisam de licença para tocar numa rádio?",opts:["Não precisam — música é livre","Para garantir que o artista receba pelos seus direitos autorais","É apenas uma burocracia desnecessária","Só rádios grandes precisam de licença"],answer:1,fact:"Licenças protegem os artistas — cada execução gera royalties que vão para quem criou a música. É respeito!"},
+    {q:"O que é o ECAD no Brasil?",opts:["Um gênero musical regional","Órgão que arrecada e distribui direitos autorais musicais","Uma plataforma de streaming musical","Um festival de música brasileiro"],answer:1,fact:"O ECAD (Escritório Central de Arrecadação e Distribuição) garante que artistas recebam pelos seus direitos musicais no Brasil."},
+    {q:"Qual a diferença entre rádio AM e FM?",opts:["AM toca só música, FM só notícia","AM tem alcance maior, FM tem qualidade de som melhor","AM é digital, FM é analógico","Não há diferença prática entre os dois"],answer:1,fact:"AM (Amplitude Modulada) alcança distâncias maiores, mas FM (Frequência Modulada) oferece qualidade de áudio superior!"},
+    {q:"O que significa 'ao vivo' numa transmissão de rádio?",opts:["Que há plateia presente no estúdio","Que o conteúdo está sendo transmitido em tempo real","Que o locutor está presente fisicamente","Que a música é tocada por músicos ao vivo"],answer:1,fact:"'Ao vivo' significa que você ouve exatamente o que está acontecendo agora — em tempo real, sem edição!"},
+    {q:"Como é medida a audiência de uma rádio online?",opts:["Pelo número de discos vendidos","Por plays, streams, acessos e ouvintes simultâneos","Pelo número de locutores que tem","Pela quantidade de anúncios que exibe"],answer:1,fact:"Métricas digitais como plays e ouvintes simultâneos mostram o alcance real de uma rádio online em tempo real!"},
+    {q:"O que é um jingle de rádio?",opts:["O aparelho que transmite o sinal","Música curta criada para identificar ou promover algo","O intervalo comercial entre músicas","A chamada do locutor para o próximo programa"],answer:1,fact:"Jingle é um pequeno musical publicitário — muitos são tão marcantes que ficam na memória por décadas!"},
+    {q:"Qual é a função do 'call to action' numa rádio?",opts:["Chamar os técnicos quando há problemas","Convidar o ouvinte a fazer algo — curtir, compartilhar, participar","Anunciar o fim de um programa","Apresentar os locutores ao início do programa"],answer:1,fact:"Call to action é o convite à ação — é o que faz o ouvinte participar ativamente e se conectar com a rádio!"},
+    {q:"O que mais conecta o ouvinte a uma rádio de forma duradoura?",opts:["Tocar apenas músicas famosas e populares","Identidade forte, programação consistente e conexão humana","Ter o maior número de locutores possível","Transmitir 24h sem parar com automação total"],answer:1,fact:"Identidade e conexão humana são o coração de uma grande rádio — é o que a Q'SHOW busca construir com você!"},
+    {q:"O que os quizzes da Q'SHOW têm de especial?",opts:["São só para funcionários internos","Sempre mostram perguntas novas — banco rotativo a cada rodada!","São iguais para todo mundo sempre","São perguntas técnicas sobre equipamentos de rádio"],answer:1,fact:"Os quizzes da Q'SHOW têm banco de 20 perguntas e sorteiam 4 diferentes a cada rodada — sempre novidade pra você! 🎲"}
+  ]
+}
+
+}; /* END BANK */
+
+/* ═══════════════════════════════════════
+   SISTEMA ROTATIVO — Sorteia 4 do banco
+   Nunca repete na mesma sessão.
+   A cada novo jogo, nova combinação.
+═══════════════════════════════════════ */
+const ROUND_SIZE = 4;
+let cqId=null, roundQs=[], cqIdx=0, answered=false, score=0, pScores={};
+
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function pickRound(quizId){
+  const all = BANK[quizId].questions;
+  return shuffle(all).slice(0, ROUND_SIZE);
+}
+
+function openQuiz(id){
+  cqId=id; cqIdx=0; answered=false; score=0; pScores={};
+  roundQs = pickRound(id);
+  document.getElementById('overlay').classList.add('on');
+  renderQ();
+}
+function closeQuiz(){ document.getElementById('overlay').classList.remove('on'); cqId=null; }
+
+function renderQ(){
+  const qz = BANK[cqId];
+  const q  = roundQs[cqIdx];
+  const tot = ROUND_SIZE;
+  const pct = Math.round((cqIdx/tot)*100);
+
+  let body='';
+  if(qz.isTrueFalse){
+    body=`<div class="tf-row">
+      <button class="tf-btn tf-v" onclick="doTF(true,${q.answer})">✅ VERDADEIRO</button>
+      <button class="tf-btn tf-f" onclick="doTF(false,${q.answer})">❌ FALSO</button>
+    </div>
+    <div class="fact-box" id="fb">${q.fact}</div>
+    <div class="nav-row" id="nr" style="display:none">
+      <button class="btn-next ${qz.color}" onclick="nextQ()">${cqIdx+1<tot?'Próxima →':'Ver Resultado 🎉'}</button>
+    </div>`;
+  } else if(qz.isTrivia){
+    body=`<div class="opts-grid">
+      ${q.opts.map((o,i)=>`<button class="opt" onclick="doTrivia(${i},${q.answer})"><span class="opt-ltr">${'ABCD'[i]}</span>${o}</button>`).join('')}
+    </div>
+    <div class="fact-box" id="fb">${q.fact}</div>
+    <div class="nav-row" id="nr" style="display:none">
+      <button class="btn-next ${qz.color}" onclick="nextQ()">${cqIdx+1<tot?'Próxima →':'Ver Resultado 🎉'}</button>
+    </div>`;
+  } else {
+    body=`<div class="opts-grid">
+      ${q.opts.map((o,i)=>`<button class="opt" onclick="doP(${i},this)"><span class="opt-ltr">${'ABCD'[i]}</span>${o}</button>`).join('')}
+    </div>
+    <div class="nav-row">
+      <button class="btn-next ${qz.color}" id="nb" style="display:none" onclick="nextQ()">${cqIdx+1<tot?'Próxima →':'Ver Resultado 🎉'}</button>
+    </div>`;
+  }
+
+  document.getElementById('mc').innerHTML=`
+    <div class="m-badge" style="${qz.badge}">${qz.type}</div>
+    <div class="m-title">${qz.title}</div>
+    <div class="round-badge">
+      <span class="round-num">${cqIdx+1}</span>
+      <span>de ${tot} perguntas desta rodada</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${qz.prog}"></div></div>
+    <div class="prog-lbl"><span>Progresso</span><span>${pct}%</span></div>
+    <div class="q-text">${q.q}</div>
+    ${body}
+  `;
+}
+
+function doP(idx,btn){
+  document.querySelectorAll('.opt').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  pScores[cqIdx]=idx;
+  document.getElementById('nb').style.display='inline-block';
+}
+
+function doTrivia(sel,correct){
+  if(answered)return; answered=true;
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.classList.add('dis');
+    if(i===correct)b.classList.add('ok');
+    else if(i===sel)b.classList.add('ng');
+  });
+  if(sel===correct)score++;
+  document.getElementById('fb').style.display='block';
+  document.getElementById('nr').style.display='flex';
+}
+
+function doTF(val,correct){
+  if(answered)return; answered=true;
+  const ok=val===correct;
+  if(ok)score++;
+  document.querySelectorAll('.tf-btn').forEach(b=>{
+    b.classList.add('dis');
+    if(b.classList.contains('tf-v')&&correct===true)b.classList.add('ok');
+    else if(b.classList.contains('tf-f')&&correct===false)b.classList.add('ok');
+    else if((b.classList.contains('tf-v')&&val===true&&!ok)||(b.classList.contains('tf-f')&&val===false&&!ok))b.classList.add('ng');
+  });
+  document.getElementById('fb').style.display='block';
+  document.getElementById('nr').style.display='flex';
+}
+
+function nextQ(){ answered=false; cqIdx++; if(cqIdx>=ROUND_SIZE)showResult(); else renderQ(); }
+
+function showResult(){
+  const qz=BANK[cqId]; let html='';
+
+  if(qz.isTrivia||qz.isTrueFalse){
+    const pct=Math.round((score/ROUND_SIZE)*100);
+    let em,ti,de;
+    if(pct===100){em="🏆";ti="PERFEITO!";de=`Acertou TODAS as ${ROUND_SIZE}! Você é expert no assunto! Jogue novamente — haverá perguntas diferentes!`;}
+    else if(pct>=75){em="😎";ti="MUITO BOM!";de=`Acertou ${score} de ${ROUND_SIZE}! Quase perfeito. Tente de novo para pegar as outras perguntas!`;}
+    else if(pct>=50){em="🤔";ti="NO CAMINHO!";de=`Acertou ${score} de ${ROUND_SIZE}. Razoável! Jogue novamente — o banco tem perguntas diferentes esperando você!`;}
+    else{em="😅";ti="TENTE NOVAMENTE!";de=`Acertou ${score} de ${ROUND_SIZE}. Não desanime — cada rodada tem novas perguntas. Volte e melhore!`;}
+    if(pct>=50&&pct<75){ti="NO CAMINHO!";}
+    html=`<div class="res-wrap">
+      <span class="res-emoji">${em}</span>
+      <span class="res-score" style="background:linear-gradient(135deg,var(--blue-glow),var(--purple-glow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">${score}/${ROUND_SIZE}</span>
+      <div class="res-title" style="background:linear-gradient(135deg,#fff,var(--blue-glow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">${ti}</div>
+      <div class="res-desc">${de}</div>
+      <div class="res-btns">
+        <button class="btn-next ${qz.color}" onclick="openQuiz('${cqId}')">🎲 Nova Rodada</button>
+        <button class="btn-back" onclick="closeQuiz()">← Outros Quizzes</button>
+      </div>
+      <p class="play-again-hint">🎲 Cada rodada sorteia 4 perguntas diferentes do banco com 20!</p>
+      <div class="share-row"><button class="share-btn" onclick="doShare('Acertei ${score}/${ROUND_SIZE} no quiz da Q\\'SHOW! 🎵 Consegue superar?')">📤 Compartilhar</button></div>
+    </div>`;
+  } else {
+    const vals=Object.values(pScores), cnt=[0,0,0,0];
+    vals.forEach(v=>cnt[v%4]++);
+    const r=qz.results[cnt.indexOf(Math.max(...cnt))];
+    html=`<div class="res-wrap">
+      <span class="res-emoji">${r.emoji}</span>
+      <div class="res-title" style="background:linear-gradient(135deg,#fff,var(--blue-glow),var(--purple-glow));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-size:clamp(22px,4vw,38px);">${r.title}</div>
+      <div class="res-sub">${r.sub}</div>
+      <div class="res-desc">${r.desc}</div>
+      <div class="res-btns">
+        <button class="btn-next ${qz.color}" onclick="openQuiz('${cqId}')">🎲 Nova Rodada</button>
+        <button class="btn-back" onclick="closeQuiz()">← Outros Quizzes</button>
+      </div>
+      <p class="play-again-hint">🎲 Cada rodada sorteia 4 perguntas novas do banco com 20!</p>
+      <div class="share-row"><button class="share-btn" onclick="doShare('Descobri que ${r.title} no quiz da Q\\'SHOW! 🎵 Descubra o seu!')">📤 Compartilhar</button></div>
+    </div>`;
+  }
+  document.getElementById('mc').innerHTML=html;
+}
+
+function doShare(txt){
+  const url=location.href;
+  if(navigator.share)navigator.share({title:"Q'SHOW Quiz",text:txt,url});
+  else navigator.clipboard.writeText(txt+' '+url).then(()=>alert('Copiado! Cole nas suas redes 🎵'));
+}
+
+document.getElementById('overlay').addEventListener('click',function(e){if(e.target===this)closeQuiz();});
+</script>
+</body>
+</html>
